@@ -1,3 +1,5 @@
+const API_URL = "https://lubren02.onrender.com";
+
 document.addEventListener("DOMContentLoaded", () => {
   const salesDataEl = document.getElementById("salesData");
   const totalProfitEl = document.getElementById("totalProfit");
@@ -11,12 +13,15 @@ document.addEventListener("DOMContentLoaded", () => {
   // Default date picker to today
   datePicker.valueAsDate = new Date();
 
-  // Fetch sales from server
+  // Fetch sales from server with session cookies
   function loadSales() {
-    fetch("/sales")
-      .then(res => res.json())
+    fetch(`${API_URL}/sales`, { credentials: "include" }) // ✅ include cookies
+      .then(res => {
+        if (!res.ok) throw new Error("Failed to load sales");
+        return res.json();
+      })
       .then(data => {
-        allSales = data.sort((a,b) => new Date(b.soldAt) - new Date(a.soldAt));
+        allSales = data.sort((a, b) => new Date(b.soldAt) - new Date(a.soldAt));
         filterAndRender();
       })
       .catch(err => console.error("Error loading sales:", err));

@@ -1,9 +1,12 @@
+// ✅ Backend API URL (Render)
+const API_URL = "https://lubren02.onrender.com"; // Replace with your actual Render URL
+
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("addForm");
 
   /* ===== Load Inventory ===== */
   function loadInventory() {
-    fetch("/inventory")
+    fetch(`${API_URL}/inventory`, { credentials: "include" })  // ✅ include session cookies
       .then(res => res.json())
       .then(renderInventory)
       .catch(err => console.error("Error loading inventory:", err));
@@ -12,7 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
   /* ===== Render Inventory Table ===== */
   function renderInventory(items) {
     const tbody = document.querySelector("#inventoryTable tbody");
-    tbody.innerHTML = "";  // Clear the current table
+    tbody.innerHTML = "";
 
     items.forEach(item => {
       const price = Number(item.price || 0);
@@ -29,10 +32,9 @@ document.addEventListener("DOMContentLoaded", () => {
         <td><button class="edit-btn">Edit</button></td>
       `;
 
-      // Append the row to the table body
       tbody.appendChild(tr);
 
-      // Add an event listener to the edit button
+      // Add edit button listener
       tr.querySelector(".edit-btn").addEventListener("click", () => editProduct(item));
     });
   }
@@ -51,12 +53,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const newQty = prompt("Quantity:", product.quantity);
     if (newQty === null) return;
 
-    fetch(`/inventory/${product._id}`, {
+    fetch(`${API_URL}/inventory/${product._id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
+      credentials: "include", // ✅ include session cookies
       body: JSON.stringify({
         name: newName.trim(),
-        cost: Number(newCost),  // Ensure the correct type
+        cost: Number(newCost),
         price: Number(newPrice),
         quantity: Number(newQty)
       })
@@ -81,25 +84,20 @@ document.addEventListener("DOMContentLoaded", () => {
     if (isNaN(price) || price < 0) return alert("Invalid selling price");
     if (isNaN(quantity) || quantity < 0) return alert("Invalid quantity");
 
-    // POST the new product to the server
-    fetch("/inventory", {
+    fetch(`${API_URL}/inventory`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name,
-        cost,     // Send as number, matches backend expectation
-        price,
-        quantity
-      })
+      credentials: "include", // ✅ include session cookies
+      body: JSON.stringify({ name, cost, price, quantity })
     })
       .then(res => res.json())
       .then(() => {
-        form.reset();  // Reset the form
-        loadInventory();  // Reload inventory
+        form.reset();
+        loadInventory();
       })
       .catch(err => console.error("Error adding product:", err));
   });
 
-  // Load inventory on initial page load
+  // Load inventory on page load
   loadInventory();
 });

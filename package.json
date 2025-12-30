@@ -1,5 +1,13 @@
 {
+  "name": "lubren-inventory",
+  "version": "1.0.0",
+  "description": "Inventory management system",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
   "dependencies": {
+    "cors": "^2.8.5",
     "express": "^5.2.1",
     "express-session": "^1.18.2",
     "mongodb": "^7.0.0",

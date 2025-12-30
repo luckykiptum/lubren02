@@ -1,4 +1,5 @@
-// login.js
+// ✅ Backend API URL (Render)
+const API_URL = "https://lubren02.onrender.com"; // Your Render backend URL
 
 document.addEventListener("DOMContentLoaded", () => {
   const loginForm = document.getElementById("loginForm");
@@ -7,22 +8,29 @@ document.addEventListener("DOMContentLoaded", () => {
   loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
 
-    const username = document.getElementById("username").value;
-    const password = document.getElementById("password").value;
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value.trim();
+
+    if (!username || !password) {
+      errorMsg.textContent = "Enter username and password";
+      return;
+    }
 
     try {
-      const res = await fetch("/admin-login", {
+      const res = await fetch(`${API_URL}/admin-login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password })
+        body: JSON.stringify({ username, password }),
+        credentials: "include" // ✅ send session cookies
       });
 
       if (res.ok) {
-        // Redirect to admin dashboard on successful login
+        // ✅ Redirect to frontend relative path, not backend URL
         window.location.href = "/admin";
-      } else {
-        // Display error message on failed login
+      } else if (res.status === 401) {
         errorMsg.textContent = "Invalid credentials";
+      } else {
+        errorMsg.textContent = "Login failed. Try again.";
       }
     } catch (err) {
       console.error("Login error:", err);

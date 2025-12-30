@@ -1,25 +1,45 @@
+// =======================
+// REQUIREMENTS
+// =======================
 const express = require("express");
 const mongoose = require("mongoose");
 const path = require("path");
 const session = require("express-session");
+const cors = require("cors"); // ✅ Added for frontend access
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000; // ✅ Use dynamic port for Render
 
-/* =======================
-   DATABASE CONNECTION
-======================= */
-
-const mongoURI = "mongodb+srv://lubren:lubren123@cluster0.89vz39h.mongodb.net/";
-
+// =======================
+// DATABASE CONNECTION
+// =======================
+const mongoURI = process.env.MONGO_URI; // ✅ Use environment variable
 mongoose.connect(mongoURI)
   .then(() => console.log("✅ Connected to MongoDB"))
   .catch(err => console.error("❌ MongoDB error:", err));
 
-/* =======================
-   SCHEMAS & MODELS
-======================= */
+// =======================
+// MIDDLEWARE
+// =======================
+app.use(cors({
+  origin: "https://your-netlify-site.netlify.app", // ✅ Replace with your Netlify URL
+  credentials: true // Allow cookies for session
+}));
 
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(express.static("public"));
+
+app.use(session({
+  secret: "adminsecret",
+  resave: false,
+  saveUninitialized: false,
+  cookie: { maxAge: 1000 * 60 * 60 } // 1 hour
+}));
+
+// =======================
+// SCHEMAS & MODELS
+// =======================
 const inventorySchema = new mongoose.Schema({
   name: String,
   price: Number,
@@ -39,28 +59,12 @@ const salesSchema = new mongoose.Schema({
 
 const Sale = mongoose.model("Sale", salesSchema);
 
-/* =======================
-   MIDDLEWARE
-======================= */
-
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-app.use(express.static("public"));
-
-app.use(session({
-  secret: "adminsecret",
-  resave: false,
-  saveUninitialized: false,
-  cookie: { maxAge: 1000 * 60 * 60 } // 1 hour
-}));
-
-/* =======================
-   ADMIN AUTH SETUP
-======================= */
-
+// =======================
+// ADMIN AUTH SETUP
+// =======================
 const adminCredentials = {
   username: "admin",
-  password: "password" // ⚠ change later + hash
+  password: "password" // ⚠ Change and hash in production
 };
 
 function isAuthenticated(req, res, next) {
@@ -68,10 +72,9 @@ function isAuthenticated(req, res, next) {
   res.redirect("/admin-login");
 }
 
-/* =======================
-   AUTH ROUTES
-======================= */
-
+// =======================
+// AUTH ROUTES
+// =======================
 app.get("/admin-login", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "admin-login.html"));
 });
@@ -79,10 +82,7 @@ app.get("/admin-login", (req, res) => {
 app.post("/admin-login", (req, res) => {
   const { username, password } = req.body;
 
-  if (
-    username === adminCredentials.username &&
-    password === adminCredentials.password
-  ) {
+  if (username === adminCredentials.username && password === adminCredentials.password) {
     req.session.isAuthenticated = true;
     res.redirect("/admin");
   } else {
@@ -96,18 +96,16 @@ app.post("/logout", (req, res) => {
   });
 });
 
-/* =======================
-   ADMIN DASHBOARD
-======================= */
-
+// =======================
+// ADMIN DASHBOARD
+// =======================
 app.get("/admin", isAuthenticated, (req, res) => {
   res.sendFile(path.join(__dirname, "public", "admin-dashboard.html"));
 });
 
-/* =======================
-   FRONTEND ROUTES
-======================= */
-
+// =======================
+// FRONTEND ROUTES
+// =======================
 app.get("/", (req, res) => {
   if (req.session.isAuthenticated) {
     res.redirect("/admin");
@@ -116,15 +114,15 @@ app.get("/", (req, res) => {
   }
 });
 
-/* =======================
-   INVENTORY API
-======================= */
-
+// =======================
+// INVENTORY API
+// =======================
 app.get("/inventory", async (req, res) => {
   try {
     const items = await Inventory.find();
     res.json(items);
-  } catch {
+  } catch (err) {
+    console.error(err);
     res.status(500).json({ error: "Failed to load inventory" });
   }
 });
@@ -140,7 +138,8 @@ app.post("/inventory", async (req, res) => {
     const product = new Inventory({ name, price, cost, quantity });
     await product.save();
     res.json(product);
-  } catch {
+  } catch (err) {
+    console.error(err);
     res.status(500).json({ error: "Failed to add product" });
   }
 });
@@ -154,15 +153,15 @@ app.patch("/inventory/:id", async (req, res) => {
     await product.save();
 
     res.json(product);
-  } catch {
+  } catch (err) {
+    console.error(err);
     res.status(500).json({ error: "Update failed" });
   }
 });
 
-/* =======================
-   SALES API
-======================= */
-
+// =======================
+// SALES API
+// =======================
 app.post("/sale", async (req, res) => {
   const { customer, items } = req.body;
 
@@ -203,7 +202,8 @@ app.post("/sale", async (req, res) => {
     await sale.save();
 
     res.json({ success: true, sale });
-  } catch {
+  } catch (err) {
+    console.error(err);
     res.status(500).json({ error: "Sale failed" });
   }
 });
@@ -212,15 +212,15 @@ app.get("/sales", isAuthenticated, async (req, res) => {
   try {
     const sales = await Sale.find().sort({ soldAt: -1 });
     res.json(sales);
-  } catch {
+  } catch (err) {
+    console.error(err);
     res.status(500).json({ error: "Failed to fetch sales" });
   }
 });
 
-/* =======================
-   START SERVER
-======================= */
-
+// =======================
+// START SERVER
+// =======================
 app.listen(PORT, () => {
   console.log(`✅ Server running at http://localhost:${PORT}`);
 });

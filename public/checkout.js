@@ -1,3 +1,6 @@
+// ✅ Backend API URL (Render)
+const API_URL = "https://lubren02.onrender.com"; // Your Render backend URL
+
 document.addEventListener("DOMContentLoaded", () => {
   const productInput = document.getElementById("productInput");
   const productsList = document.getElementById("productsList");
@@ -18,8 +21,9 @@ document.addEventListener("DOMContentLoaded", () => {
   let inventory = [];
   let cart = [];
 
+  // ===== Load inventory from backend =====
   function loadInventory() {
-    fetch("/inventory")
+    fetch(`${API_URL}/inventory`) // ✅ Use API_URL
       .then(res => res.json())
       .then(data => {
         inventory = data;
@@ -30,7 +34,8 @@ document.addEventListener("DOMContentLoaded", () => {
           productsList.appendChild(option);
         });
         updateProductDetails();
-      });
+      })
+      .catch(err => console.error("Error loading inventory:", err));
   }
 
   function updateProductDetails() {
@@ -48,6 +53,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   productInput.addEventListener("input", updateProductDetails);
 
+  // ===== Add to cart =====
   addToCartBtn.addEventListener("click", () => {
     const product = inventory.find(p => p.name === productInput.value);
     const qty = Number(sellQty.value);
@@ -110,6 +116,7 @@ document.addEventListener("DOMContentLoaded", () => {
     totalAmountEl.textContent = total.toFixed(2);
   }
 
+  // ===== Checkout / Submit Sale =====
   checkoutForm.addEventListener("submit", e => {
     e.preventDefault();
     if (!customerInput.value.trim()) return alert("Enter customer name");
@@ -120,10 +127,11 @@ document.addEventListener("DOMContentLoaded", () => {
       items: cart.map(i => ({ productId: i.productId, quantity: i.quantity }))
     };
 
-    fetch("/sale", {
+    fetch(`${API_URL}/sale`, { // ✅ Use API_URL
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(saleData)
+      body: JSON.stringify(saleData),
+      credentials: "include" // ✅ Include cookies for session
     })
       .then(res => res.json())
       .then(data => {
@@ -154,6 +162,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   receiptCloseBtn.addEventListener("click", () => receiptPopup.style.display = "none");
 
+  // ===== Initial Load =====
   loadInventory();
   renderCart();
 });

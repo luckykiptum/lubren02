@@ -1,7 +1,8 @@
+const API_URL = "https://lubren02.onrender.com";
+
 document.addEventListener("DOMContentLoaded", () => {
   const salesContainer = document.getElementById("salesContainer");
   const datePicker = document.getElementById("datePicker");
-
   const customerSearchInput = document.getElementById("customerSearchInput");
   const searchBtn = document.getElementById("searchBtn");
   const resetBtn = document.getElementById("resetBtn");
@@ -11,14 +12,15 @@ document.addEventListener("DOMContentLoaded", () => {
   // Set date picker to today
   datePicker.valueAsDate = new Date();
 
-  // Load sales from server
+  // Load sales from backend
   function loadSales() {
-    fetch("/sales")
-      .then(res => res.json())
+    fetch(`${API_URL}/sales`, { credentials: "include" }) // ✅ include session cookies
+      .then(res => {
+        if (!res.ok) throw new Error("Failed to load sales");
+        return res.json();
+      })
       .then(data => {
-        allSales = data.sort(
-          (a, b) => new Date(b.soldAt) - new Date(a.soldAt)
-        );
+        allSales = data.sort((a, b) => new Date(b.soldAt) - new Date(a.soldAt));
         filterAndRender();
       })
       .catch(err => console.error("Error loading sales:", err));
@@ -27,9 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Filter sales by date
   function filterSalesByDate(sales, dateStr) {
     if (!dateStr) return sales;
-    return sales.filter(sale =>
-      sale.soldAt && sale.soldAt.slice(0, 10) === dateStr
-    );
+    return sales.filter(sale => sale.soldAt && sale.soldAt.slice(0, 10) === dateStr);
   }
 
   // Render sales list
@@ -48,7 +48,6 @@ document.addEventListener("DOMContentLoaded", () => {
       sale.items.forEach(item => {
         const qty = Number(item.quantity) || 0;
         const price = Number(item.price) || 0;
-
         const total = qty * price;
         saleTotal += total;
 

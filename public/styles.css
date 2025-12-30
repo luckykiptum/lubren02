@@ -1,0 +1,458 @@
+/* ---------------- Global Font ---------------- */
+body {
+  font-family: 'Avantgarde', 'TeX Gyre Adventor', 'URW Gothic L', sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: #f0f0f0;
+  color: #333;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center; /* Center content horizontally */
+}
+
+/* ---------------- Navbar ---------------- */
+.navbar {
+  background-color: white;          
+  padding: 7.5px 20px;              /* Vertical height reduced by 1/4 */
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  margin: 20px auto;                /* Space on top, centered horizontally */
+  position: sticky;
+  top: 0;
+  z-index: 100;
+
+  display: flex;
+  justify-content: space-around;    
+  width: 75%;                       /* Reduced horizontal length by 1/4 */
+  border-radius: 12px;              
+  font-family: inherit;             /* Use global font */
+  box-sizing: border-box;
+}
+
+.navbar a {
+  color: #333;      
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 30px;                  /* Slightly reduced font size */
+  text-transform: uppercase;        /* Capital letters */
+  transition: color 0.3s, transform 0.3s;
+}
+
+.navbar a:hover {
+  color: #4CAF50;   
+  transform: scale(1.1);
+}
+
+.navbar a.active {
+  color: #4CAF50;  
+  text-decoration: underline;
+}
+
+/* ---------------- Forms ---------------- */
+form {
+  background-color: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  margin-bottom: 30px;
+  width: 75%;                      /* Match navbar width */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;  
+  gap: 10px;
+  box-sizing: border-box;
+}
+
+input[type="text"],
+input[type="number"] {
+  padding: 10px 15px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  flex: 1 1 48%;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+button {
+  padding: 10px 20px;
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.3s, transform 0.3s;
+  display: block;
+  margin: 0 auto;
+}
+
+button:hover {
+  background-color: #45a049;
+  transform: scale(1.05);
+}
+
+button:disabled {
+  background-color: #aaa;
+  cursor: not-allowed;
+}
+
+/* ---------------- Tables ---------------- */
+/* ---------------- Tables ---------------- */
+table {
+  width: 95%;                 /* Use 95% of the parent container for more horizontal space */
+  max-width: 900px;           /* Slightly increased from previous 800px */
+  border-collapse: separate;  
+  border-spacing: 0;         
+  margin-bottom: 30px;
+  background-color: #fff;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+  border-radius: 12px;       
+  overflow: hidden;           
+}
+
+th, td {
+  border: 1px solid #ddd;
+  padding: 10px;
+  text-align: center;
+}
+
+th {
+  background-color: #4CAF50;
+  color: white;
+  font-size: 16px;
+}
+
+td {
+  font-size: 14px;
+}
+
+tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+
+
+/* ---------------- Low Stock ---------------- */
+.low-stock {
+  background-color: #ffe0e0;
+  font-weight: bold;
+}
+
+/* ---------------- Card & Sales Table ---------------- */
+.sale-card {
+  background: #f9f9f9;
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  font-size: 16px;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.sale-card:hover {
+  transform: scale(1.02);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+}
+
+.sale-card h3, .sale-card h4 {
+  margin: 0;
+  color: #333;
+}
+
+.sale-card p {
+  margin: 5px 0;
+}
+
+/* ---------------- Summary Box ---------------- */
+.summary-box p strong {
+  color: green;
+  font-weight: bold;
+}
+
+/* ---------------- Charts ---------------- */
+.charts-container {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  margin-top: 20px;
+  justify-items: center;
+}
+
+.chart-wrapper {
+  width: 100%;
+  max-width: 350px;
+  height: 300px;
+  background-color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+@media (min-width: 1024px) {
+  .charts-container {
+      grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---------------- Responsive ---------------- */
+@media (max-width: 768px) {
+  .navbar {
+      flex-direction: column;
+      align-items: center;
+  }
+
+  form input[type="text"],
+  form input[type="number"] {
+      flex: 1 1 100%;
+  }
+
+  button {
+      width: 100%;
+  }
+
+  table {
+      width: 95% !important;   /* Tables almost full width on mobile */
+  }
+}
+
+/* ---------------- Print Styles ---------------- */
+@media print {
+  body * {
+      visibility: hidden; 
+  }
+  #receiptPopup, #receiptPopup * {
+      visibility: visible; 
+  }
+  #receiptPopup {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+  }
+}
+/* ---------------- Checkout Page Layout ---------------- */
+.checkout-container {
+  display: flex;
+  justify-content: space-between;
+  width: 75%;         
+  margin: 20px auto;  
+  gap: 20px;
+  flex-wrap: wrap;    
+}
+
+.checkout-table {
+  flex: 1 1 60%;       
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: #fff;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+}
+
+.checkout-table th,
+.checkout-table td {
+  border: 1px solid #ddd;
+  padding: 10px;
+  text-align: left;    
+}
+
+.checkout-table th {
+  background-color: #4CAF50;
+  color: white;
+}
+
+.checkout-total {
+  flex: 1 1 35%;       
+  background-color: #f9f9f9;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;   /* Stack total info and button vertically */
+  align-items: flex-end;    /* Align items to the right */
+  gap: 10px;                /* Space between total info and button */
+  height: fit-content;  
+}
+
+.checkout-total h2 {
+  margin: 0;
+}
+
+.checkout-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-bottom: 1px solid #ddd;
+}
+
+.checkout-item:last-child {
+  border-bottom: none;
+}
+
+.complete-sale-btn {
+  padding: 10px 20px;
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.3s, transform 0.3s;
+}
+
+.complete-sale-btn:hover {
+  background-color: #45a049;
+  transform: scale(1.05);
+}
+
+/* ---------------- Responsive ---------------- */
+@media (max-width: 768px) {
+  .checkout-container {
+      flex-direction: column;
+  }
+
+  .checkout-table, .checkout-total {
+      flex: 1 1 100%;
+  }
+
+  .checkout-total {
+      align-items: center;  /* Center button on mobile */
+  }
+}
+/* ---------- Dashboard Centering ---------- */
+
+.dashboard-wrapper {
+  min-height: calc(100vh - 120px); /* space for navbar */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.dashboard {
+  width: 75%;
+  max-width: 1100px;
+  text-align: center;
+}
+
+/* Cards layout */
+.dashboard-cards {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  margin-top: 30px;
+  flex-wrap: wrap;
+}
+
+/* Card styling */
+.card {
+  width: 260px;
+  background: #ffffff;
+  padding: 25px;
+  border-radius: 16px;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.12);
+  text-align: center;
+  transition: transform 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+}
+
+.card h3 {
+  color: #4CAF50;
+  margin-bottom: 10px;
+}
+
+.card p {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+
+
+ /* Make all general text white */
+/* Checkout page container */
+.checkout-container {
+  display: flex;
+  justify-content: flex-start; /* align everything to left */
+  width: 90%;                 /* use almost full width */
+  margin: 20px auto 40px auto; /* top/bottom spacing */
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+/* Cart table */
+.checkout-table {
+  flex: 1 1 60%;
+  background-color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+  padding: 10px;
+}
+
+/* Total & Complete Sale */
+.checkout-total {
+  flex: 0 0 30%;   /* take only 30% width */
+  background-color: #f9f9f9;
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end; /* keep complete sale button to the right */
+  gap: 10px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .checkout-container {
+    flex-direction: column;
+  }
+  .checkout-total {
+    align-items: flex-start; /* left align on small screens */
+    width: 100%;
+  }
+}
+/* Fix checkout page alignment */
+body.checkout-page {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;  /* let children take full width */
+}
+
+.checkout-container {
+  display: flex;
+  justify-content: flex-start; /* align everything to the left */
+  width: 90%;
+  margin: 20px auto 40px auto;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 70px;          /* increased from 50px */
+  padding: 10px 20px;    /* increased vertical padding */
+  background-color: #fff;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.08);
+  gap: 20px;
+  box-sizing: border-box;
+}
+.logout-btn {
+  padding: 6px 12px;
+  background-color: #e53935; /* red */
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s, transform 0.3s;
+}
+
+.logout-btn:hover {
+  background-color: #d32f2f;
+  transform: scale(1.05);
+}
+

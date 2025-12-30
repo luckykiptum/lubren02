@@ -1,3 +1,4 @@
+// ✅ Backend API URL
 const API_URL = "https://lubren02.onrender.com";
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -13,30 +14,31 @@ document.addEventListener("DOMContentLoaded", () => {
   // Default date picker to today
   datePicker.valueAsDate = new Date();
 
-  // Fetch sales from server with session cookies
-  function loadSales() {
-    fetch(`${API_URL}/sales`, { credentials: "include" }) // ✅ include cookies
-      .then(res => {
-        if (!res.ok) throw new Error("Failed to load sales");
-        return res.json();
-      })
-      .then(data => {
-        allSales = data.sort((a, b) => new Date(b.soldAt) - new Date(a.soldAt));
-        filterAndRender();
-      })
-      .catch(err => console.error("Error loading sales:", err));
+  // Fetch sales from server
+  async function loadSales() {
+    try {
+      const res = await fetch(`${API_URL}/sales`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to load sales");
+      const data = await res.json();
+      allSales = data.sort((a, b) => new Date(b.soldAt) - new Date(a.soldAt));
+      filterAndRender();
+    } catch (err) {
+      console.error("Error loading sales:", err);
+      salesDataEl.innerHTML = `<tr><td colspan="5" style="text-align:center">Failed to load sales.</td></tr>`;
+      totalProfitEl.textContent = `Total Profit: KES 0.00`;
+    }
   }
 
   function filterSalesByDate(sales, dateStr) {
     if (!dateStr) return sales;
-    return sales.filter(sale => sale.soldAt && sale.soldAt.slice(0,10) === dateStr);
+    return sales.filter(sale => sale.soldAt?.slice(0, 10) === dateStr);
   }
 
   function renderSales(sales) {
     salesDataEl.innerHTML = "";
     let totalProfit = 0;
 
-    if(!sales.length) {
+    if (!sales.length) {
       salesDataEl.innerHTML = `<tr><td colspan="5" style="text-align:center">No sales found.</td></tr>`;
       totalProfitEl.textContent = `Total Profit: KES 0.00`;
       return;
@@ -45,9 +47,12 @@ document.addEventListener("DOMContentLoaded", () => {
     sales.forEach(sale => {
       let saleProfit = 0;
       const productsHTML = sale.items.map(item => {
-        const profit = item.quantity * (item.price - item.cost);
+        const price = Number(item.price) || 0;
+        const cost = Number(item.cost) || 0;
+        const quantity = Number(item.quantity) || 0;
+        const profit = quantity * (price - cost);
         saleProfit += profit;
-        return `<li>${item.product} (Qty: ${item.quantity})</li>`;
+        return `<li>${item.product} (Qty: ${quantity})</li>`;
       }).join('');
 
       totalProfit += saleProfit;
@@ -57,7 +62,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <td>${new Date(sale.soldAt).toLocaleString()}</td>
         <td style="color:#4CAF50">${sale.customer}</td>
         <td><ul>${productsHTML}</ul></td>
-        <td>KES ${sale.total.toFixed(2)}</td>
+        <td>KES ${(sale.total || 0).toFixed(2)}</td>
         <td>KES ${saleProfit.toFixed(2)}</td>
       `;
       salesDataEl.appendChild(row);
@@ -69,7 +74,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function filterAndRender() {
     let filtered = filterSalesByDate(allSales, datePicker.value);
     const query = customerSearchInput.value.trim().toLowerCase();
-    if(query) {
+    if (query) {
       filtered = filtered.filter(s => (s.customer || "").toLowerCase().includes(query));
     }
     renderSales(filtered);

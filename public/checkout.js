@@ -1,5 +1,5 @@
-// ✅ Backend API URL (Render)
-const API_URL = "https://lubren02.onrender.com"; // Your Render backend URL
+// ✅ Make sure API_URL is only declared once in your project
+const API_URL = "https://lubren02.onrender.com";
 
 document.addEventListener("DOMContentLoaded", () => {
   const productInput = document.getElementById("productInput");
@@ -23,10 +23,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ===== Load inventory from backend =====
   function loadInventory() {
-    fetch(`${API_URL}/inventory`) // ✅ Use API_URL
-      .then(res => res.json())
+    fetch(`${API_URL}/inventory`, { credentials: "include" })
+      .then(res => {
+        if (!res.ok) throw new Error("Failed to load inventory");
+        return res.json();
+      })
       .then(data => {
-        inventory = data;
+        inventory = data || [];
         productsList.innerHTML = "";
         inventory.forEach(i => {
           const option = document.createElement("option");
@@ -96,6 +99,7 @@ document.addEventListener("DOMContentLoaded", () => {
     cart.forEach((item, idx) => {
       const itemTotal = item.price * item.quantity;
       total += itemTotal;
+
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td>${item.name}</td>
@@ -127,40 +131,47 @@ document.addEventListener("DOMContentLoaded", () => {
       items: cart.map(i => ({ productId: i.productId, quantity: i.quantity }))
     };
 
-    fetch(`${API_URL}/sale`, { // ✅ Use API_URL
+    fetch(`${API_URL}/sale`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(saleData),
-      credentials: "include" // ✅ Include cookies for session
+      credentials: "include"
     })
       .then(res => res.json())
       .then(data => {
         if (data.error) return alert(data.error);
+        if (!data.sale) return alert("Sale failed. Try again.");
         showReceipt(data.sale);
         cart = [];
         renderCart();
         checkoutForm.reset();
         loadInventory();
       })
-      .catch(err => console.error("Error:", err));
+      .catch(err => console.error("Error submitting sale:", err));
   });
 
   function showReceipt(sale) {
     receiptItems.innerHTML = "";
     let total = 0;
+
     sale.items.forEach(item => {
-      const product = inventory.find(p => p._id === item.productId);
-      const itemTotal = product.price * item.quantity;
+      const product = inventory.find(p => p._id === item.productId) || {};
+      const price = product.price || 0;
+      const itemTotal = price * item.quantity;
       total += itemTotal;
+
       const tr = document.createElement("tr");
-      tr.innerHTML = `<td>${product.name}</td><td>${item.quantity}</td><td>KES ${itemTotal.toFixed(2)}</td>`;
+      tr.innerHTML = `<td>${product.name || item.product}</td><td>${item.quantity}</td><td>KES ${itemTotal.toFixed(2)}</td>`;
       receiptItems.appendChild(tr);
     });
+
     receiptTotal.textContent = total.toFixed(2);
     receiptPopup.style.display = "block";
   }
 
-  receiptCloseBtn.addEventListener("click", () => receiptPopup.style.display = "none");
+  receiptCloseBtn.addEventListener("click", () => {
+    receiptPopup.style.display = "none";
+  });
 
   // ===== Initial Load =====
   loadInventory();

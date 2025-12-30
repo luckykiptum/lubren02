@@ -1,5 +1,5 @@
-// Backend API URL
-const API_URL = "https://lubren02.onrender.com"; // Replace with your Render URL
+// ✅ Make sure API_URL is declared
+const API_URL = "https://lubren02.onrender.com";
 
 document.addEventListener("DOMContentLoaded", () => {
   const loginForm = document.getElementById("loginForm");
@@ -21,11 +21,11 @@ document.addEventListener("DOMContentLoaded", () => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
-        credentials: "include" // ✅ send cookies for session
+        credentials: "include" // ✅ include cookies for session
       });
 
       if (res.ok) {
-        // Redirect to admin dashboard (frontend relative path)
+        // ✅ Redirect to frontend admin page
         window.location.href = "/admin"; 
       } else if (res.status === 401) {
         errorMsg.textContent = "Invalid credentials";

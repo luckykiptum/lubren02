@@ -1,3 +1,4 @@
+// ✅ Backend API URL
 const API_URL = "https://lubren02.onrender.com";
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -13,23 +14,23 @@ document.addEventListener("DOMContentLoaded", () => {
   datePicker.valueAsDate = new Date();
 
   // Load sales from backend
-  function loadSales() {
-    fetch(`${API_URL}/sales`, { credentials: "include" }) // ✅ include session cookies
-      .then(res => {
-        if (!res.ok) throw new Error("Failed to load sales");
-        return res.json();
-      })
-      .then(data => {
-        allSales = data.sort((a, b) => new Date(b.soldAt) - new Date(a.soldAt));
-        filterAndRender();
-      })
-      .catch(err => console.error("Error loading sales:", err));
+  async function loadSales() {
+    try {
+      const res = await fetch(`${API_URL}/sales`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to load sales");
+      const data = await res.json();
+      allSales = data.sort((a, b) => new Date(b.soldAt) - new Date(a.soldAt));
+      filterAndRender();
+    } catch (err) {
+      console.error("Error loading sales:", err);
+      salesContainer.innerHTML = "<p>Failed to load sales.</p>";
+    }
   }
 
   // Filter sales by date
   function filterSalesByDate(sales, dateStr) {
     if (!dateStr) return sales;
-    return sales.filter(sale => sale.soldAt && sale.soldAt.slice(0, 10) === dateStr);
+    return sales.filter(sale => sale.soldAt?.slice(0, 10) === dateStr);
   }
 
   // Render sales list
@@ -45,7 +46,7 @@ document.addEventListener("DOMContentLoaded", () => {
       let saleTotal = 0;
       let itemsHTML = "";
 
-      sale.items.forEach(item => {
+      sale.items?.forEach(item => {
         const qty = Number(item.quantity) || 0;
         const price = Number(item.price) || 0;
         const total = qty * price;
@@ -53,7 +54,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         itemsHTML += `
           <tr>
-            <td>${item.product}</td>
+            <td>${item.product || "Unknown"}</td>
             <td>${qty}</td>
             <td>KES ${price.toFixed(2)}</td>
             <td>KES ${total.toFixed(2)}</td>
@@ -64,8 +65,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const div = document.createElement("div");
       div.className = "sale-card";
       div.innerHTML = `
-        <h3>Customer: ${sale.customer}</h3>
-        <p>Date: ${new Date(sale.soldAt).toLocaleString()}</p>
+        <h3>Customer: ${sale.customer || "Unknown"}</h3>
+        <p>Date: ${sale.soldAt ? new Date(sale.soldAt).toLocaleString() : "Unknown"}</p>
 
         <table class="sales-table">
           <thead>
@@ -107,5 +108,6 @@ document.addEventListener("DOMContentLoaded", () => {
     filterAndRender();
   });
 
+  // Initial load
   loadSales();
 });
